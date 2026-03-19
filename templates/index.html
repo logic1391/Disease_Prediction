@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AI Disease Prediction System</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script>
+
+function showSection(section){
+
+document.getElementById("home-animation").style.display="none"
+
+document.querySelectorAll(".form-box").forEach(box=>{
+box.style.display="none"
+})
+
+document.getElementById(section).style.display="block"
+
+}
+
+window.onload = function(){
+
+let active = "{{ active_section }}"
+
+if(active){
+showSection(active)
+}
+
+}
+
+</script>
+
+</head>
+
+<body>
+
+
+<div class="sidebar">
+
+<h2>AI Disease Prediction</h2>
+
+<button onclick="showSection('diabetes')">🩺 Diabetes</button>
+<button onclick="showSection('heart')">❤️ Heart Disease</button>
+<button onclick="showSection('parkinsons')">🧠 Parkinson's</button>
+
+</div>
+
+
+
+<div class="main">
+
+<h1>AI Medical Dashboard</h1>
+
+
+
+<!-- HOME ECG ANIMATION -->
+
+<div id="home-animation">
+
+<svg class="ecg" viewBox="0 0 600 120">
+
+<polyline 
+points="0,60 40,60 60,60 80,20 100,100 120,60 160,60 200,60 220,30 240,90 260,60 300,60 340,60 360,40 380,80 400,60 440,60 480,60 500,50 520,70 540,60 600,60"
+/>
+
+</svg>
+
+<h2 class="home-text">
+Select a Prediction System from the left panel
+</h2>
+
+</div>
+
+
+
+<!-- ================= DIABETES ================= -->
+
+<div id="diabetes" class="form-box">
+
+<h2>Diabetes Prediction</h2>
+
+<form action="/predict_diabetes" method="POST">
+
+<div class="field">
+<label>Pregnancies
+<span class="info">ℹ
+<span class="tooltip">Number of times the patient has been pregnant</span>
+</span>
+</label>
+<input type="number" min="0" name="Pregnancies">
+</div>
+
+<div class="field">
+<label>Glucose
+<span class="info">ℹ
+<span class="tooltip">Blood sugar level in mg/dL</span>
+</span>
+</label>
+<input type="number" min="0" name="Glucose">
+</div>
+
+<div class="field">
+<label>Blood Pressure
+<span class="info">ℹ
+<span class="tooltip">Diastolic blood pressure value</span>
+</span>
+</label>
+<input type="number" min="0" name="BloodPressure">
+</div>
+
+<div class="field">
+<label>Skin Thickness
+<span class="info">ℹ
+<span class="tooltip">Used to estimate body fat</span>
+</span>
+</label>
+<input type="number" min="0" name="SkinThickness">
+</div>
+
+<div class="field">
+<label>Insulin
+<span class="info">ℹ
+<span class="tooltip">Insulin hormone level in blood</span>
+</span>
+</label>
+<input type="number" min="0" name="Insulin">
+</div>
+
+<div class="field">
+<label>BMI
+<span class="info">ℹ
+<span class="tooltip">Body Mass Index</span>
+</span>
+</label>
+<input type="number" step="0.1" min="0" name="BMI">
+</div>
+
+<div class="field">
+<label>Diabetes Pedigree Function
+<span class="info">ℹ
+<span class="tooltip">Family history diabetes risk score</span>
+</span>
+</label>
+<input type="number" step="0.01" min="0" name="DPF">
+</div>
+
+<div class="field">
+<label>Age
+<span class="info">ℹ
+<span class="tooltip">Age of the patient</span>
+</span>
+</label>
+<input type="number" min="1" name="Age">
+</div>
+
+<button class="predict-btn">Predict</button>
+
+<p class="result">{{ diabetes_result }}</p>
+
+</form>
+
+</div>
+
+
+
+<!-- ================= HEART ================= -->
+
+<div id="heart" class="form-box">
+
+<h2>Heart Disease Prediction</h2>
+
+<form action="/predict_heart" method="POST">
+
+<div class="field">
+<label>Age
+<span class="info">ℹ
+<span class="tooltip">Age of the patient in years</span>
+</span>
+</label>
+<input type="number" min="1" name="age">
+</div>
+
+<div class="field">
+<label>Sex
+<span class="info">ℹ
+<span class="tooltip">1 = Male, 0 = Female</span>
+</span>
+</label>
+<input type="number" min="0" max="1" name="sex">
+</div>
+
+<div class="field">
+<label>Chest Pain Type
+<span class="info">ℹ
+<span class="tooltip">Type of chest pain experienced (0–3)</span>
+</span>
+</label>
+<input type="number" min="0" max="3" name="cp">
+</div>
+
+<div class="field">
+<label>Resting Blood Pressure
+<span class="info">ℹ
+<span class="tooltip">Blood pressure measured while resting (mm Hg)</span>
+</span>
+</label>
+<input type="number" min="0" name="trestbps">
+</div>
+
+<div class="field">
+<label>Cholesterol
+<span class="info">ℹ
+<span class="tooltip">Serum cholesterol level in mg/dL</span>
+</span>
+</label>
+<input type="number" min="0" name="chol">
+</div>
+
+<div class="field">
+<label>Fasting Blood Sugar
+<span class="info">ℹ
+<span class="tooltip">1 if fasting blood sugar >120 mg/dL</span>
+</span>
+</label>
+<input type="number" min="0" max="1" name="fbs">
+</div>
+
+<div class="field">
+<label>Rest ECG
+<span class="info">ℹ
+<span class="tooltip">Resting electrocardiographic results (0–2)</span>
+</span>
+</label>
+<input type="number" min="0" max="2" name="restecg">
+</div>
+
+<div class="field">
+<label>Max Heart Rate
+<span class="info">ℹ
+<span class="tooltip">Maximum heart rate achieved during exercise</span>
+</span>
+</label>
+<input type="number" min="0" name="thalach">
+</div>
+
+<div class="field">
+<label>Exercise Induced Angina
+<span class="info">ℹ
+<span class="tooltip">1 = Yes, 0 = No</span>
+</span>
+</label>
+<input type="number" min="0" max="1" name="exang">
+</div>
+
+<div class="field">
+<label>ST Depression
+<span class="info">ℹ
+<span class="tooltip">ST depression induced by exercise relative to rest</span>
+</span>
+</label>
+<input type="number" step="0.1" min="0" name="oldpeak">
+</div>
+
+<div class="field">
+<label>Slope
+<span class="info">ℹ
+<span class="tooltip">Slope of peak exercise ST segment</span>
+</span>
+</label>
+<input type="number" min="0" max="2" name="slope">
+</div>
+
+<div class="field">
+<label>Major Vessels
+<span class="info">ℹ
+<span class="tooltip">Number of major vessels colored by fluoroscopy</span>
+</span>
+</label>
+<input type="number" min="0" max="4" name="ca">
+</div>
+
+<div class="field">
+<label>Thal
+<span class="info">ℹ
+<span class="tooltip">Thalassemia blood disorder indicator</span>
+</span>
+</label>
+<input type="number" min="0" max="3" name="thal">
+</div>
+
+<button class="predict-btn">Predict</button>
+
+<p>{{ heart_result }}</p>
+
+{% if active_section == "heart" and heart_risk is defined %}
+
+<div class="gauge-container">
+
+<div class="gauge">
+
+<svg width="200" height="200">
+
+<circle cx="100" cy="100" r="80" class="gauge-bg"/>
+
+<circle cx="100" cy="100" r="80" class="gauge-progress"
+stroke-dasharray="502"
+stroke-dashoffset="{{ 502 - (heart_risk*5) }}"/>
+
+</svg>
+
+<div class="gauge-text">
+{{ heart_risk }}%
+</div>
+
+</div>
+
+<p class="risk-label">
+Heart Disease Risk: {{ heart_risk }}%
+</p>
+
+</div>
+
+{% endif %}
+
+</form>
+
+</div>
+
+
+<!-- ================= PARKINSON ================= -->
+
+<div id="parkinsons" class="form-box">
+
+<h2>Parkinson's Prediction</h2>
+
+<form action="/predict_parkinsons" method="POST">
+
+<div class="field">
+<label>Average Vocal Frequency (MDVP Fo)
+<span class="info">ℹ
+<span class="tooltip">Average fundamental frequency of the voice</span>
+</span>
+</label>
+<input type="number" step="any" name="f1">
+</div>
+
+<div class="field">
+<label>Maximum Vocal Frequency (MDVP Fhi)
+<span class="info">ℹ
+<span class="tooltip">Highest vocal frequency recorded</span>
+</span>
+</label>
+<input type="number" step="any" name="f2">
+</div>
+
+<div class="field">
+<label>Minimum Vocal Frequency (MDVP Flo)
+<span class="info">ℹ
+<span class="tooltip">Lowest vocal frequency recorded</span>
+</span>
+</label>
+<input type="number" step="any" name="f3">
+</div>
+
+<div class="field">
+<label>Frequency Variation (Jitter %)
+<span class="info">ℹ
+<span class="tooltip">Percentage variation in pitch frequency</span>
+</span>
+</label>
+<input type="number" step="any" name="f4">
+</div>
+
+<div class="field">
+<label>Absolute Frequency Variation (Jitter Abs)
+<span class="info">ℹ
+<span class="tooltip">Absolute jitter measurement</span>
+</span>
+</label>
+<input type="number" step="any" name="f5">
+</div>
+
+<div class="field">
+<label>Relative Amplitude Perturbation (RAP)
+<span class="info">ℹ
+<span class="tooltip">Relative variation of amplitude in voice signal</span>
+</span>
+</label>
+<input type="number" step="any" name="f6">
+</div>
+
+<div class="field">
+<label>Pitch Perturbation Quotient (PPQ)
+<span class="info">ℹ
+<span class="tooltip">Pitch stability measurement</span>
+</span>
+</label>
+<input type="number" step="any" name="f7">
+</div>
+
+<div class="field">
+<label>Difference of Differences of Periods (DDP)
+<span class="info">ℹ
+<span class="tooltip">Measures irregularities in vocal fold vibration</span>
+</span>
+</label>
+<input type="number" step="any" name="f8">
+</div>
+
+<div class="field">
+<label>Amplitude Variation (Shimmer)
+<span class="info">ℹ
+<span class="tooltip">Variation in voice amplitude</span>
+</span>
+</label>
+<input type="number" step="any" name="f9">
+</div>
+
+<div class="field">
+<label>Amplitude Variation in Decibels (Shimmer dB)
+<span class="info">ℹ
+<span class="tooltip">Shimmer measured in decibels</span>
+</span>
+</label>
+<input type="number" step="any" name="f10">
+</div>
+
+<div class="field">
+<label>Amplitude Perturbation Quotient over 3 Cycles (APQ3)
+<span class="info">ℹ
+<span class="tooltip">Amplitude variation across 3 cycles</span>
+</span>
+</label>
+<input type="number" step="any" name="f11">
+</div>
+
+<div class="field">
+<label>Amplitude Perturbation Quotient over 5 Cycles (APQ5)
+<span class="info">ℹ
+<span class="tooltip">Amplitude variation across 5 cycles</span>
+</span>
+</label>
+<input type="number" step="any" name="f12">
+</div>
+
+<div class="field">
+<label>Amplitude Perturbation Quotient (APQ)
+<span class="info">ℹ
+<span class="tooltip">General amplitude perturbation measurement</span>
+</span>
+</label>
+<input type="number" step="any" name="f13">
+</div>
+
+<div class="field">
+<label>Average Absolute Difference of Differences (DDA)
+<span class="info">ℹ
+<span class="tooltip">Average amplitude variation between cycles</span>
+</span>
+</label>
+<input type="number" step="any" name="f14">
+</div>
+
+<div class="field">
+<label>Noise to Harmonics Ratio (NHR)
+<span class="info">ℹ
+<span class="tooltip">Noise present in the voice signal</span>
+</span>
+</label>
+<input type="number" step="any" name="f15">
+</div>
+
+<div class="field">
+<label>Harmonics to Noise Ratio (HNR)
+<span class="info">ℹ
+<span class="tooltip">Amount of harmonic sound relative to noise</span>
+</span>
+</label>
+<input type="number" step="any" name="f16">
+</div>
+
+<div class="field">
+<label>Recurrence Period Density Entropy (RPDE)
+<span class="info">ℹ
+<span class="tooltip">Measures complexity of voice signal</span>
+</span>
+</label>
+<input type="number" step="any" name="f17">
+</div>
+
+<div class="field">
+<label>Detrended Fluctuation Analysis (DFA)
+<span class="info">ℹ
+<span class="tooltip">Measures fractal scaling properties</span>
+</span>
+</label>
+<input type="number" step="any" name="f18">
+</div>
+
+<div class="field">
+<label>Nonlinear Voice Measure (Spread1)
+<span class="info">ℹ
+<span class="tooltip">Voice signal nonlinear characteristic</span>
+</span>
+</label>
+<input type="number" step="any" name="f19">
+</div>
+
+<div class="field">
+<label>Nonlinear Voice Measure (Spread2)
+<span class="info">ℹ
+<span class="tooltip">Second nonlinear voice measure</span>
+</span>
+</label>
+<input type="number" step="any" name="f20">
+</div>
+
+<div class="field">
+<label>Correlation Dimension (D2)
+<span class="info">ℹ
+<span class="tooltip">Measures complexity of vocal signal dynamics</span>
+</span>
+</label>
+<input type="number" step="any" name="f21">
+</div>
+
+<div class="field">
+<label>Pitch Period Entropy (PPE)
+<span class="info">ℹ
+<span class="tooltip">Measures unpredictability in voice pitch</span>
+</span>
+</label>
+<input type="number" step="any" name="f22">
+</div>
