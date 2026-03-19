@@ -24,3 +24,15 @@ An AI-powered healthcare web application that predicts the likelihood of multipl
 ---
 
 ## 📂 Project Structure
+DiseasePrediction/
+│
+├── app.py
+├── diabetes_model.sav
+├── heart_disease_model.sav
+├── parkinsons_model.sav
+│
+├── templates/
+│ └── index.html
+│
+└── static/
+└── style.css
