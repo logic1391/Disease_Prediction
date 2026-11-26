@@ -216,3 +216,31 @@ margin-top:10px;
 font-size:18px;
 color:#94a3b8;
 }
+
+/* results & errors */
+
+.result{
+margin-top:15px;
+font-size:18px;
+font-weight:bold;
+}
+
+.error{
+margin-top:15px;
+padding:10px;
+border-radius:6px;
+background:rgba(239,68,68,0.15);
+color:#fca5a5;
+}
+
+
+/* gauge colour by risk level */
+
+.gauge-progress.high{
+stroke:#ef4444;
+filter:drop-shadow(0 0 8px #ef4444);
+}
+
+.gauge-text.high{
+color:#ef4444;
+}

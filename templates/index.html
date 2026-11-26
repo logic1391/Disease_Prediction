@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>AI Disease Prediction System</title>
 
@@ -90,7 +93,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Number of times the patient has been pregnant</span>
 </span>
 </label>
-<input type="number" min="0" name="Pregnancies">
+<input type="number" min="0" name="Pregnancies" value="{{ form.get('Pregnancies', '') }}" required>
 </div>
 
 <div class="field">
@@ -99,7 +102,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Blood sugar level in mg/dL</span>
 </span>
 </label>
-<input type="number" min="0" name="Glucose">
+<input type="number" min="0" name="Glucose" value="{{ form.get('Glucose', '') }}" required>
 </div>
 
 <div class="field">
@@ -108,7 +111,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Diastolic blood pressure value</span>
 </span>
 </label>
-<input type="number" min="0" name="BloodPressure">
+<input type="number" min="0" name="BloodPressure" value="{{ form.get('BloodPressure', '') }}" required>
 </div>
 
 <div class="field">
@@ -117,7 +120,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Used to estimate body fat</span>
 </span>
 </label>
-<input type="number" min="0" name="SkinThickness">
+<input type="number" min="0" name="SkinThickness" value="{{ form.get('SkinThickness', '') }}" required>
 </div>
 
 <div class="field">
@@ -126,7 +129,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Insulin hormone level in blood</span>
 </span>
 </label>
-<input type="number" min="0" name="Insulin">
+<input type="number" min="0" name="Insulin" value="{{ form.get('Insulin', '') }}" required>
 </div>
 
 <div class="field">
@@ -135,7 +138,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Body Mass Index</span>
 </span>
 </label>
-<input type="number" step="0.1" min="0" name="BMI">
+<input type="number" step="any" min="0" name="BMI" value="{{ form.get('BMI', '') }}" required>
 </div>
 
 <div class="field">
@@ -144,7 +147,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Family history diabetes risk score</span>
 </span>
 </label>
-<input type="number" step="0.01" min="0" name="DPF">
+<input type="number" step="any" min="0" name="DPF" value="{{ form.get('DPF', '') }}" required>
 </div>
 
 <div class="field">
@@ -153,10 +156,14 @@ Select a Prediction System from the left panel
 <span class="tooltip">Age of the patient</span>
 </span>
 </label>
-<input type="number" min="1" name="Age">
+<input type="number" min="1" name="Age" value="{{ form.get('Age', '') }}" required>
 </div>
 
 <button class="predict-btn">Predict</button>
+
+{% if error and active_section == "diabetes" %}
+<p class="error">{{ error }}</p>
+{% endif %}
 
 <p class="result">{{ diabetes_result }}</p>
 
@@ -180,7 +187,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Age of the patient in years</span>
 </span>
 </label>
-<input type="number" min="1" name="age">
+<input type="number" min="1" name="age" value="{{ form.get('age', '') }}" required>
 </div>
 
 <div class="field">
@@ -189,7 +196,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">1 = Male, 0 = Female</span>
 </span>
 </label>
-<input type="number" min="0" max="1" name="sex">
+<input type="number" min="0" max="1" name="sex" value="{{ form.get('sex', '') }}" required>
 </div>
 
 <div class="field">
@@ -198,7 +205,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Type of chest pain experienced (0–3)</span>
 </span>
 </label>
-<input type="number" min="0" max="3" name="cp">
+<input type="number" min="0" max="3" name="cp" value="{{ form.get('cp', '') }}" required>
 </div>
 
 <div class="field">
@@ -207,7 +214,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Blood pressure measured while resting (mm Hg)</span>
 </span>
 </label>
-<input type="number" min="0" name="trestbps">
+<input type="number" min="0" name="trestbps" value="{{ form.get('trestbps', '') }}" required>
 </div>
 
 <div class="field">
@@ -216,7 +223,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Serum cholesterol level in mg/dL</span>
 </span>
 </label>
-<input type="number" min="0" name="chol">
+<input type="number" min="0" name="chol" value="{{ form.get('chol', '') }}" required>
 </div>
 
 <div class="field">
@@ -225,7 +232,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">1 if fasting blood sugar >120 mg/dL</span>
 </span>
 </label>
-<input type="number" min="0" max="1" name="fbs">
+<input type="number" min="0" max="1" name="fbs" value="{{ form.get('fbs', '') }}" required>
 </div>
 
 <div class="field">
@@ -234,7 +241,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Resting electrocardiographic results (0–2)</span>
 </span>
 </label>
-<input type="number" min="0" max="2" name="restecg">
+<input type="number" min="0" max="2" name="restecg" value="{{ form.get('restecg', '') }}" required>
 </div>
 
 <div class="field">
@@ -243,7 +250,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Maximum heart rate achieved during exercise</span>
 </span>
 </label>
-<input type="number" min="0" name="thalach">
+<input type="number" min="0" name="thalach" value="{{ form.get('thalach', '') }}" required>
 </div>
 
 <div class="field">
@@ -252,7 +259,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">1 = Yes, 0 = No</span>
 </span>
 </label>
-<input type="number" min="0" max="1" name="exang">
+<input type="number" min="0" max="1" name="exang" value="{{ form.get('exang', '') }}" required>
 </div>
 
 <div class="field">
@@ -261,7 +268,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">ST depression induced by exercise relative to rest</span>
 </span>
 </label>
-<input type="number" step="0.1" min="0" name="oldpeak">
+<input type="number" step="any" min="0" name="oldpeak" value="{{ form.get('oldpeak', '') }}" required>
 </div>
 
 <div class="field">
@@ -270,7 +277,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Slope of peak exercise ST segment</span>
 </span>
 </label>
-<input type="number" min="0" max="2" name="slope">
+<input type="number" min="0" max="2" name="slope" value="{{ form.get('slope', '') }}" required>
 </div>
 
 <div class="field">
@@ -279,7 +286,7 @@ Select a Prediction System from the left panel
 <span class="tooltip">Number of major vessels colored by fluoroscopy</span>
 </span>
 </label>
-<input type="number" min="0" max="4" name="ca">
+<input type="number" min="0" max="4" name="ca" value="{{ form.get('ca', '') }}" required>
 </div>
 
 <div class="field">
@@ -288,14 +295,18 @@ Select a Prediction System from the left panel
 <span class="tooltip">Thalassemia blood disorder indicator</span>
 </span>
 </label>
-<input type="number" min="0" max="3" name="thal">
+<input type="number" min="0" max="3" name="thal" value="{{ form.get('thal', '') }}" required>
 </div>
 
 <button class="predict-btn">Predict</button>
 
-<p>{{ heart_result }}</p>
+{% if error and active_section == "heart" %}
+<p class="error">{{ error }}</p>
+{% endif %}
 
-{% if active_section == "heart" and heart_risk is defined %}
+<p class="result">{{ heart_result }}</p>
+
+{% if heart_risk is defined %}
 
 <div class="gauge-container">
 
@@ -305,13 +316,15 @@ Select a Prediction System from the left panel
 
 <circle cx="100" cy="100" r="80" class="gauge-bg"/>
 
-<circle cx="100" cy="100" r="80" class="gauge-progress"
-stroke-dasharray="502"
-stroke-dashoffset="{{ 502 - (heart_risk*5) }}"/>
+<!-- circumference = 2 * pi * 80 = 502.65 -->
+<circle cx="100" cy="100" r="80"
+class="gauge-progress {{ 'high' if heart_risk >= 50 else 'low' }}"
+stroke-dasharray="502.65"
+stroke-dashoffset="{{ '%.2f' % (502.65 * (1 - heart_risk / 100)) }}"/>
 
 </svg>
 
-<div class="gauge-text">
+<div class="gauge-text {{ 'high' if heart_risk >= 50 else 'low' }}">
 {{ heart_risk }}%
 </div>
 
@@ -344,7 +357,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Average fundamental frequency of the voice</span>
 </span>
 </label>
-<input type="number" step="any" name="f1">
+<input type="number" step="any" name="f1" value="{{ form.get('f1', '') }}" required>
 </div>
 
 <div class="field">
@@ -353,7 +366,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Highest vocal frequency recorded</span>
 </span>
 </label>
-<input type="number" step="any" name="f2">
+<input type="number" step="any" name="f2" value="{{ form.get('f2', '') }}" required>
 </div>
 
 <div class="field">
@@ -362,7 +375,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Lowest vocal frequency recorded</span>
 </span>
 </label>
-<input type="number" step="any" name="f3">
+<input type="number" step="any" name="f3" value="{{ form.get('f3', '') }}" required>
 </div>
 
 <div class="field">
@@ -371,7 +384,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Percentage variation in pitch frequency</span>
 </span>
 </label>
-<input type="number" step="any" name="f4">
+<input type="number" step="any" name="f4" value="{{ form.get('f4', '') }}" required>
 </div>
 
 <div class="field">
@@ -380,7 +393,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Absolute jitter measurement</span>
 </span>
 </label>
-<input type="number" step="any" name="f5">
+<input type="number" step="any" name="f5" value="{{ form.get('f5', '') }}" required>
 </div>
 
 <div class="field">
@@ -389,7 +402,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Relative variation of amplitude in voice signal</span>
 </span>
 </label>
-<input type="number" step="any" name="f6">
+<input type="number" step="any" name="f6" value="{{ form.get('f6', '') }}" required>
 </div>
 
 <div class="field">
@@ -398,7 +411,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Pitch stability measurement</span>
 </span>
 </label>
-<input type="number" step="any" name="f7">
+<input type="number" step="any" name="f7" value="{{ form.get('f7', '') }}" required>
 </div>
 
 <div class="field">
@@ -407,7 +420,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Measures irregularities in vocal fold vibration</span>
 </span>
 </label>
-<input type="number" step="any" name="f8">
+<input type="number" step="any" name="f8" value="{{ form.get('f8', '') }}" required>
 </div>
 
 <div class="field">
@@ -416,7 +429,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Variation in voice amplitude</span>
 </span>
 </label>
-<input type="number" step="any" name="f9">
+<input type="number" step="any" name="f9" value="{{ form.get('f9', '') }}" required>
 </div>
 
 <div class="field">
@@ -425,7 +438,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Shimmer measured in decibels</span>
 </span>
 </label>
-<input type="number" step="any" name="f10">
+<input type="number" step="any" name="f10" value="{{ form.get('f10', '') }}" required>
 </div>
 
 <div class="field">
@@ -434,7 +447,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Amplitude variation across 3 cycles</span>
 </span>
 </label>
-<input type="number" step="any" name="f11">
+<input type="number" step="any" name="f11" value="{{ form.get('f11', '') }}" required>
 </div>
 
 <div class="field">
@@ -443,7 +456,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Amplitude variation across 5 cycles</span>
 </span>
 </label>
-<input type="number" step="any" name="f12">
+<input type="number" step="any" name="f12" value="{{ form.get('f12', '') }}" required>
 </div>
 
 <div class="field">
@@ -452,7 +465,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">General amplitude perturbation measurement</span>
 </span>
 </label>
-<input type="number" step="any" name="f13">
+<input type="number" step="any" name="f13" value="{{ form.get('f13', '') }}" required>
 </div>
 
 <div class="field">
@@ -461,7 +474,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Average amplitude variation between cycles</span>
 </span>
 </label>
-<input type="number" step="any" name="f14">
+<input type="number" step="any" name="f14" value="{{ form.get('f14', '') }}" required>
 </div>
 
 <div class="field">
@@ -470,7 +483,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Noise present in the voice signal</span>
 </span>
 </label>
-<input type="number" step="any" name="f15">
+<input type="number" step="any" name="f15" value="{{ form.get('f15', '') }}" required>
 </div>
 
 <div class="field">
@@ -479,7 +492,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Amount of harmonic sound relative to noise</span>
 </span>
 </label>
-<input type="number" step="any" name="f16">
+<input type="number" step="any" name="f16" value="{{ form.get('f16', '') }}" required>
 </div>
 
 <div class="field">
@@ -488,7 +501,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Measures complexity of voice signal</span>
 </span>
 </label>
-<input type="number" step="any" name="f17">
+<input type="number" step="any" name="f17" value="{{ form.get('f17', '') }}" required>
 </div>
 
 <div class="field">
@@ -497,7 +510,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Measures fractal scaling properties</span>
 </span>
 </label>
-<input type="number" step="any" name="f18">
+<input type="number" step="any" name="f18" value="{{ form.get('f18', '') }}" required>
 </div>
 
 <div class="field">
@@ -506,7 +519,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Voice signal nonlinear characteristic</span>
 </span>
 </label>
-<input type="number" step="any" name="f19">
+<input type="number" step="any" name="f19" value="{{ form.get('f19', '') }}" required>
 </div>
 
 <div class="field">
@@ -515,7 +528,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Second nonlinear voice measure</span>
 </span>
 </label>
-<input type="number" step="any" name="f20">
+<input type="number" step="any" name="f20" value="{{ form.get('f20', '') }}" required>
 </div>
 
 <div class="field">
@@ -524,7 +537,7 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Measures complexity of vocal signal dynamics</span>
 </span>
 </label>
-<input type="number" step="any" name="f21">
+<input type="number" step="any" name="f21" value="{{ form.get('f21', '') }}" required>
 </div>
 
 <div class="field">
@@ -533,5 +546,23 @@ Heart Disease Risk: {{ heart_risk }}%
 <span class="tooltip">Measures unpredictability in voice pitch</span>
 </span>
 </label>
-<input type="number" step="any" name="f22">
+<input type="number" step="any" name="f22" value="{{ form.get('f22', '') }}" required>
 </div>
+
+<button class="predict-btn">Predict</button>
+
+{% if error and active_section == "parkinsons" %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<p class="result">{{ parkinsons_result }}</p>
+
+</form>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
