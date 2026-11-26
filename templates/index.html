@@ -1,568 +1,255 @@
+{%- set current = diseases[active_section] if active_section in diseases else None -%}
+{%- macro icon(name, cls="icon") -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>
+{%- endmacro -%}
+
+{%- macro result_body(d, result) -%}
+{%- if result -%}
+  <div class="verdict {{ 'is-positive' if result.positive else 'is-negative' }}">
+    {{ icon('alert' if result.positive else 'check') }}
+    <span>{{ 'Flagged by the model' if result.positive else 'Not flagged by the model' }}</span>
+  </div>
+  <h3 class="result-headline" tabindex="-1">{{ result.label }}</h3>
+
+  {%- if result.probability is not none %}
+  {%- set pct = (result.probability * 100) | round | int %}
+  <div class="readout">
+    <span class="readout-value">{% if pct == 0 %}&lt;1{% elif pct == 100 %}&gt;99{% else %}{{ pct }}{% endif %}<small>%</small></span>
+    <span class="readout-caption">estimated probability of heart disease</span>
+  </div>
+  <div class="scale scale--prob" style="--pos: {{ pct }}%">
+    <div class="scale-track"><div class="scale-fill"></div><div class="scale-mark" style="--at: 50%"></div></div>
+    <div class="scale-ticks"><span>0%</span><span>50% threshold</span><span>100%</span></div>
+  </div>
+  <p class="result-note">The model flags patients at 50% or above. This is the logistic regression model&rsquo;s own probability estimate.</p>
+
+  {%- else %}
+  {%- set s = result.decision_score %}
+  {%- set clamped = [[s, -3] | max, 3] | min %}
+  <div class="readout">
+    <span class="readout-value">{{ '+' if s >= 0 else '&minus;' | safe }}{{ '%.2f' % (s | abs) }}</span>
+    <span class="readout-caption">decision score (not a probability)</span>
+  </div>
+  <div class="scale scale--score" style="--pos: {{ '%.1f' % ((clamped + 3) / 6 * 100) }}%">
+    <div class="scale-track"><div class="scale-band"></div><div class="scale-mark" style="--at: 50%"></div><div class="scale-dot"></div></div>
+    <div class="scale-ticks"><span>&larr; {{ d.negative_side }}</span><span>boundary</span><span>{{ d.positive_side }} &rarr;</span></div>
+  </div>
+  <p class="result-note">
+    {%- if s | abs < 1 %} Close to the boundary: small changes to the measurements could flip this result.
+    {%- else %} Well clear of the decision boundary, so the model is fairly decisive here.
+    {%- endif %} The score is the distance from the support vector machine&rsquo;s boundary; values between &minus;1 and +1 are inside its margin.
+  </p>
+  {%- endif %}
+{%- else -%}
+  <div class="empty">
+    {{ icon('clipboard', 'icon icon--lg') }}
+    <p class="empty-title">No prediction yet</p>
+    <p>Enter the measurements or load a sample, then choose <strong>Run prediction</strong>. The result appears here.</p>
+  </div>
+{%- endif -%}
+{%- endmacro -%}
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>AI Disease Prediction System</title>
-
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if current %}{{ current.title }} prediction · {% endif %}Disease Prediction</title>
+<meta name="description" content="Educational screening estimates for diabetes, heart disease and Parkinson's disease from three machine-learning models.">
+<meta name="color-scheme" content="light dark">
 <script>
-
-function showSection(section){
-
-document.getElementById("home-animation").style.display="none"
-
-document.querySelectorAll(".form-box").forEach(box=>{
-box.style.display="none"
-})
-
-document.getElementById(section).style.display="block"
-
-}
-
-window.onload = function(){
-
-let active = "{{ active_section }}"
-
-if(active){
-showSection(active)
-}
-
-}
-
+  // Apply a saved theme before first paint to avoid a flash.
+  try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  document.documentElement.classList.add("js");
 </script>
-
+<link rel="preload" href="{{ url_for('static', filename='fonts/hanken-grotesk-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 </head>
 
-<body>
+<body data-section="{{ active_section or 'overview' }}">
 
-
-<div class="sidebar">
-
-<h2>AI Disease Prediction</h2>
-
-<button onclick="showSection('diabetes')">🩺 Diabetes</button>
-<button onclick="showSection('heart')">❤️ Heart Disease</button>
-<button onclick="showSection('parkinsons')">🧠 Parkinson's</button>
-
-</div>
-
-
-
-<div class="main">
-
-<h1>AI Medical Dashboard</h1>
-
-
-
-<!-- HOME ECG ANIMATION -->
-
-<div id="home-animation">
-
-<svg class="ecg" viewBox="0 0 600 120">
-
-<polyline 
-points="0,60 40,60 60,60 80,20 100,100 120,60 160,60 200,60 220,30 240,90 260,60 300,60 340,60 360,40 380,80 400,60 440,60 480,60 500,50 520,70 540,60 600,60"
-/>
-
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 10v4.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 2.5v2.2m0 14.6v2.2M4.7 4.7l1.6 1.6m11.4 11.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7m-7 3.5h7m-7 3.5h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<h2 class="home-text">
-Select a Prediction System from the left panel
-</h2>
-
-</div>
-
-
-
-<!-- ================= DIABETES ================= -->
-
-<div id="diabetes" class="form-box">
-
-<h2>Diabetes Prediction</h2>
-
-<form action="/predict_diabetes" method="POST">
-
-<div class="field">
-<label>Pregnancies
-<span class="info">ℹ
-<span class="tooltip">Number of times the patient has been pregnant</span>
-</span>
-</label>
-<input type="number" min="0" name="Pregnancies" value="{{ form.get('Pregnancies', '') }}" required>
-</div>
-
-<div class="field">
-<label>Glucose
-<span class="info">ℹ
-<span class="tooltip">Blood sugar level in mg/dL</span>
-</span>
-</label>
-<input type="number" min="0" name="Glucose" value="{{ form.get('Glucose', '') }}" required>
-</div>
-
-<div class="field">
-<label>Blood Pressure
-<span class="info">ℹ
-<span class="tooltip">Diastolic blood pressure value</span>
-</span>
-</label>
-<input type="number" min="0" name="BloodPressure" value="{{ form.get('BloodPressure', '') }}" required>
-</div>
-
-<div class="field">
-<label>Skin Thickness
-<span class="info">ℹ
-<span class="tooltip">Used to estimate body fat</span>
-</span>
-</label>
-<input type="number" min="0" name="SkinThickness" value="{{ form.get('SkinThickness', '') }}" required>
-</div>
-
-<div class="field">
-<label>Insulin
-<span class="info">ℹ
-<span class="tooltip">Insulin hormone level in blood</span>
-</span>
-</label>
-<input type="number" min="0" name="Insulin" value="{{ form.get('Insulin', '') }}" required>
-</div>
-
-<div class="field">
-<label>BMI
-<span class="info">ℹ
-<span class="tooltip">Body Mass Index</span>
-</span>
-</label>
-<input type="number" step="any" min="0" name="BMI" value="{{ form.get('BMI', '') }}" required>
-</div>
-
-<div class="field">
-<label>Diabetes Pedigree Function
-<span class="info">ℹ
-<span class="tooltip">Family history diabetes risk score</span>
-</span>
-</label>
-<input type="number" step="any" min="0" name="DPF" value="{{ form.get('DPF', '') }}" required>
-</div>
-
-<div class="field">
-<label>Age
-<span class="info">ℹ
-<span class="tooltip">Age of the patient</span>
-</span>
-</label>
-<input type="number" min="1" name="Age" value="{{ form.get('Age', '') }}" required>
-</div>
-
-<button class="predict-btn">Predict</button>
-
-{% if error and active_section == "diabetes" %}
-<p class="error">{{ error }}</p>
-{% endif %}
-
-<p class="result">{{ diabetes_result }}</p>
-
-</form>
-
-</div>
-
-
-
-<!-- ================= HEART ================= -->
-
-<div id="heart" class="form-box">
-
-<h2>Heart Disease Prediction</h2>
-
-<form action="/predict_heart" method="POST">
-
-<div class="field">
-<label>Age
-<span class="info">ℹ
-<span class="tooltip">Age of the patient in years</span>
-</span>
-</label>
-<input type="number" min="1" name="age" value="{{ form.get('age', '') }}" required>
-</div>
-
-<div class="field">
-<label>Sex
-<span class="info">ℹ
-<span class="tooltip">1 = Male, 0 = Female</span>
-</span>
-</label>
-<input type="number" min="0" max="1" name="sex" value="{{ form.get('sex', '') }}" required>
-</div>
-
-<div class="field">
-<label>Chest Pain Type
-<span class="info">ℹ
-<span class="tooltip">Type of chest pain experienced (0–3)</span>
-</span>
-</label>
-<input type="number" min="0" max="3" name="cp" value="{{ form.get('cp', '') }}" required>
-</div>
-
-<div class="field">
-<label>Resting Blood Pressure
-<span class="info">ℹ
-<span class="tooltip">Blood pressure measured while resting (mm Hg)</span>
-</span>
-</label>
-<input type="number" min="0" name="trestbps" value="{{ form.get('trestbps', '') }}" required>
-</div>
-
-<div class="field">
-<label>Cholesterol
-<span class="info">ℹ
-<span class="tooltip">Serum cholesterol level in mg/dL</span>
-</span>
-</label>
-<input type="number" min="0" name="chol" value="{{ form.get('chol', '') }}" required>
-</div>
-
-<div class="field">
-<label>Fasting Blood Sugar
-<span class="info">ℹ
-<span class="tooltip">1 if fasting blood sugar >120 mg/dL</span>
-</span>
-</label>
-<input type="number" min="0" max="1" name="fbs" value="{{ form.get('fbs', '') }}" required>
-</div>
-
-<div class="field">
-<label>Rest ECG
-<span class="info">ℹ
-<span class="tooltip">Resting electrocardiographic results (0–2)</span>
-</span>
-</label>
-<input type="number" min="0" max="2" name="restecg" value="{{ form.get('restecg', '') }}" required>
-</div>
-
-<div class="field">
-<label>Max Heart Rate
-<span class="info">ℹ
-<span class="tooltip">Maximum heart rate achieved during exercise</span>
-</span>
-</label>
-<input type="number" min="0" name="thalach" value="{{ form.get('thalach', '') }}" required>
-</div>
-
-<div class="field">
-<label>Exercise Induced Angina
-<span class="info">ℹ
-<span class="tooltip">1 = Yes, 0 = No</span>
-</span>
-</label>
-<input type="number" min="0" max="1" name="exang" value="{{ form.get('exang', '') }}" required>
-</div>
-
-<div class="field">
-<label>ST Depression
-<span class="info">ℹ
-<span class="tooltip">ST depression induced by exercise relative to rest</span>
-</span>
-</label>
-<input type="number" step="any" min="0" name="oldpeak" value="{{ form.get('oldpeak', '') }}" required>
-</div>
-
-<div class="field">
-<label>Slope
-<span class="info">ℹ
-<span class="tooltip">Slope of peak exercise ST segment</span>
-</span>
-</label>
-<input type="number" min="0" max="2" name="slope" value="{{ form.get('slope', '') }}" required>
-</div>
-
-<div class="field">
-<label>Major Vessels
-<span class="info">ℹ
-<span class="tooltip">Number of major vessels colored by fluoroscopy</span>
-</span>
-</label>
-<input type="number" min="0" max="4" name="ca" value="{{ form.get('ca', '') }}" required>
-</div>
-
-<div class="field">
-<label>Thal
-<span class="info">ℹ
-<span class="tooltip">Thalassemia blood disorder indicator</span>
-</span>
-</label>
-<input type="number" min="0" max="3" name="thal" value="{{ form.get('thal', '') }}" required>
-</div>
-
-<button class="predict-btn">Predict</button>
-
-{% if error and active_section == "heart" %}
-<p class="error">{{ error }}</p>
-{% endif %}
-
-<p class="result">{{ heart_result }}</p>
-
-{% if heart_risk is defined %}
-
-<div class="gauge-container">
-
-<div class="gauge">
-
-<svg width="200" height="200">
-
-<circle cx="100" cy="100" r="80" class="gauge-bg"/>
-
-<!-- circumference = 2 * pi * 80 = 502.65 -->
-<circle cx="100" cy="100" r="80"
-class="gauge-progress {{ 'high' if heart_risk >= 50 else 'low' }}"
-stroke-dasharray="502.65"
-stroke-dashoffset="{{ '%.2f' % (502.65 * (1 - heart_risk / 100)) }}"/>
-
-</svg>
-
-<div class="gauge-text {{ 'high' if heart_risk >= 50 else 'low' }}">
-{{ heart_risk }}%
-</div>
-
-</div>
-
-<p class="risk-label">
-Heart Disease Risk: {{ heart_risk }}%
-</p>
-
-</div>
-
-{% endif %}
-
-</form>
-
-</div>
-
-
-<!-- ================= PARKINSON ================= -->
-
-<div id="parkinsons" class="form-box">
-
-<h2>Parkinson's Prediction</h2>
-
-<form action="/predict_parkinsons" method="POST">
-
-<div class="field">
-<label>Average Vocal Frequency (MDVP Fo)
-<span class="info">ℹ
-<span class="tooltip">Average fundamental frequency of the voice</span>
-</span>
-</label>
-<input type="number" step="any" name="f1" value="{{ form.get('f1', '') }}" required>
-</div>
-
-<div class="field">
-<label>Maximum Vocal Frequency (MDVP Fhi)
-<span class="info">ℹ
-<span class="tooltip">Highest vocal frequency recorded</span>
-</span>
-</label>
-<input type="number" step="any" name="f2" value="{{ form.get('f2', '') }}" required>
-</div>
-
-<div class="field">
-<label>Minimum Vocal Frequency (MDVP Flo)
-<span class="info">ℹ
-<span class="tooltip">Lowest vocal frequency recorded</span>
-</span>
-</label>
-<input type="number" step="any" name="f3" value="{{ form.get('f3', '') }}" required>
-</div>
-
-<div class="field">
-<label>Frequency Variation (Jitter %)
-<span class="info">ℹ
-<span class="tooltip">Percentage variation in pitch frequency</span>
-</span>
-</label>
-<input type="number" step="any" name="f4" value="{{ form.get('f4', '') }}" required>
-</div>
-
-<div class="field">
-<label>Absolute Frequency Variation (Jitter Abs)
-<span class="info">ℹ
-<span class="tooltip">Absolute jitter measurement</span>
-</span>
-</label>
-<input type="number" step="any" name="f5" value="{{ form.get('f5', '') }}" required>
-</div>
-
-<div class="field">
-<label>Relative Amplitude Perturbation (RAP)
-<span class="info">ℹ
-<span class="tooltip">Relative variation of amplitude in voice signal</span>
-</span>
-</label>
-<input type="number" step="any" name="f6" value="{{ form.get('f6', '') }}" required>
-</div>
-
-<div class="field">
-<label>Pitch Perturbation Quotient (PPQ)
-<span class="info">ℹ
-<span class="tooltip">Pitch stability measurement</span>
-</span>
-</label>
-<input type="number" step="any" name="f7" value="{{ form.get('f7', '') }}" required>
-</div>
-
-<div class="field">
-<label>Difference of Differences of Periods (DDP)
-<span class="info">ℹ
-<span class="tooltip">Measures irregularities in vocal fold vibration</span>
-</span>
-</label>
-<input type="number" step="any" name="f8" value="{{ form.get('f8', '') }}" required>
-</div>
-
-<div class="field">
-<label>Amplitude Variation (Shimmer)
-<span class="info">ℹ
-<span class="tooltip">Variation in voice amplitude</span>
-</span>
-</label>
-<input type="number" step="any" name="f9" value="{{ form.get('f9', '') }}" required>
-</div>
-
-<div class="field">
-<label>Amplitude Variation in Decibels (Shimmer dB)
-<span class="info">ℹ
-<span class="tooltip">Shimmer measured in decibels</span>
-</span>
-</label>
-<input type="number" step="any" name="f10" value="{{ form.get('f10', '') }}" required>
-</div>
-
-<div class="field">
-<label>Amplitude Perturbation Quotient over 3 Cycles (APQ3)
-<span class="info">ℹ
-<span class="tooltip">Amplitude variation across 3 cycles</span>
-</span>
-</label>
-<input type="number" step="any" name="f11" value="{{ form.get('f11', '') }}" required>
-</div>
-
-<div class="field">
-<label>Amplitude Perturbation Quotient over 5 Cycles (APQ5)
-<span class="info">ℹ
-<span class="tooltip">Amplitude variation across 5 cycles</span>
-</span>
-</label>
-<input type="number" step="any" name="f12" value="{{ form.get('f12', '') }}" required>
-</div>
-
-<div class="field">
-<label>Amplitude Perturbation Quotient (APQ)
-<span class="info">ℹ
-<span class="tooltip">General amplitude perturbation measurement</span>
-</span>
-</label>
-<input type="number" step="any" name="f13" value="{{ form.get('f13', '') }}" required>
-</div>
-
-<div class="field">
-<label>Average Absolute Difference of Differences (DDA)
-<span class="info">ℹ
-<span class="tooltip">Average amplitude variation between cycles</span>
-</span>
-</label>
-<input type="number" step="any" name="f14" value="{{ form.get('f14', '') }}" required>
-</div>
-
-<div class="field">
-<label>Noise to Harmonics Ratio (NHR)
-<span class="info">ℹ
-<span class="tooltip">Noise present in the voice signal</span>
-</span>
-</label>
-<input type="number" step="any" name="f15" value="{{ form.get('f15', '') }}" required>
-</div>
-
-<div class="field">
-<label>Harmonics to Noise Ratio (HNR)
-<span class="info">ℹ
-<span class="tooltip">Amount of harmonic sound relative to noise</span>
-</span>
-</label>
-<input type="number" step="any" name="f16" value="{{ form.get('f16', '') }}" required>
-</div>
-
-<div class="field">
-<label>Recurrence Period Density Entropy (RPDE)
-<span class="info">ℹ
-<span class="tooltip">Measures complexity of voice signal</span>
-</span>
-</label>
-<input type="number" step="any" name="f17" value="{{ form.get('f17', '') }}" required>
-</div>
-
-<div class="field">
-<label>Detrended Fluctuation Analysis (DFA)
-<span class="info">ℹ
-<span class="tooltip">Measures fractal scaling properties</span>
-</span>
-</label>
-<input type="number" step="any" name="f18" value="{{ form.get('f18', '') }}" required>
-</div>
-
-<div class="field">
-<label>Nonlinear Voice Measure (Spread1)
-<span class="info">ℹ
-<span class="tooltip">Voice signal nonlinear characteristic</span>
-</span>
-</label>
-<input type="number" step="any" name="f19" value="{{ form.get('f19', '') }}" required>
-</div>
-
-<div class="field">
-<label>Nonlinear Voice Measure (Spread2)
-<span class="info">ℹ
-<span class="tooltip">Second nonlinear voice measure</span>
-</span>
-</label>
-<input type="number" step="any" name="f20" value="{{ form.get('f20', '') }}" required>
-</div>
-
-<div class="field">
-<label>Correlation Dimension (D2)
-<span class="info">ℹ
-<span class="tooltip">Measures complexity of vocal signal dynamics</span>
-</span>
-</label>
-<input type="number" step="any" name="f21" value="{{ form.get('f21', '') }}" required>
-</div>
-
-<div class="field">
-<label>Pitch Period Entropy (PPE)
-<span class="info">ℹ
-<span class="tooltip">Measures unpredictability in voice pitch</span>
-</span>
-</label>
-<input type="number" step="any" name="f22" value="{{ form.get('f22', '') }}" required>
-</div>
-
-<button class="predict-btn">Predict</button>
-
-{% if error and active_section == "parkinsons" %}
-<p class="error">{{ error }}</p>
-{% endif %}
-
-<p class="result">{{ parkinsons_result }}</p>
-
-</form>
-
-</div>
-
-</div>
-
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('home') }}" data-nav="overview">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4.5" fill="var(--diabetes)"/><rect x="3" y="9.75" width="18" height="4.5" fill="var(--heart)"/><rect x="3" y="15.5" width="18" height="4.5" fill="var(--parkinsons)"/></svg>
+      <span>Disease Prediction</span>
+    </a>
+    <nav class="tabs" aria-label="Screens">
+      <a href="{{ url_for('home') }}" data-nav="overview" {% if not current %}aria-current="page"{% endif %}>Overview</a>
+      {%- for slug, d in diseases.items() %}
+      <a href="{{ url_for('disease_page', slug=slug) }}" data-nav="{{ slug }}" class="tab--{{ slug }}" {% if active_section == slug %}aria-current="page"{% endif %}><span class="swatch" aria-hidden="true"></span>{{ d.nav }}</a>
+      {%- endfor %}
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      {{ icon('moon', 'icon icon-moon') }}{{ icon('sun', 'icon icon-sun') }}
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= OVERVIEW ================= -->
+<section class="screen overview" id="overview" data-screen="overview" aria-labelledby="overview-title" {% if current %}hidden{% endif %}>
+  <div class="intro">
+    {% if not_found %}
+    <p class="notice" role="alert">That page doesn&rsquo;t exist. Pick a screening model below.</p>
+    {% endif %}
+    <h1 id="overview-title" tabindex="-1">Screening estimates from routine clinical measurements</h1>
+    <p class="lede">Three machine-learning models trained on public research datasets. Enter a patient&rsquo;s measurements, or load a sample, to see what each model predicts and how firmly it leans.</p>
+  </div>
+
+  <ul class="register" aria-label="Prediction models">
+    {%- for slug, d in diseases.items() %}
+    <li class="register-row register-row--{{ slug }}">
+      <div class="register-name">
+        <h2><a href="{{ url_for('disease_page', slug=slug) }}" data-nav="{{ slug }}">{{ d.title }}</a></h2>
+        <p>{{ d.summary }}</p>
+      </div>
+      <dl class="register-facts">
+        <div><dt>Inputs</dt><dd class="num">{{ d.order | length }}</dd></div>
+        <div><dt>Model</dt><dd>{{ d.model }}</dd></div>
+        <div><dt>Result</dt><dd>{{ 'Probability (%)' if d.output == 'probability' else 'Yes / no with decision score' }}</dd></div>
+      </dl>
+      <span class="register-go" aria-hidden="true">{{ icon('arrow') }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+
+  <div class="notes">
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">Reading a result</h2>
+      <p>The <strong>heart disease</strong> model is a logistic regression, so it gives a probability between 0% and 100%. It flags anything at 50% or above.</p>
+      <p>The <strong>diabetes</strong> and <strong>Parkinson&rsquo;s</strong> models are linear support vector machines. They give a yes or no answer plus a <em>decision score</em>: how far the patient sits from the line the model draws between the two groups. Scores near 0 are borderline. The score is not a probability, so it is never shown as a percentage.</p>
+    </section>
+    <section class="caution" aria-labelledby="caution-title">
+      <h2 id="caution-title">{{ icon('alert') }} Not a diagnosis</h2>
+      <p>This is an educational project. The models were trained on small, decades-old research datasets and have not been clinically validated. Never use a result here to make a medical decision. Talk to a doctor about any health concern.</p>
+    </section>
+  </div>
+</section>
+
+<!-- ================= DISEASE SCREENS ================= -->
+{%- for slug, d in diseases.items() %}
+{%- set active = active_section == slug %}
+{%- set errs = field_errors if (active and field_errors) else {} %}
+<section class="screen disease disease--{{ slug }}" id="{{ slug }}" data-screen="{{ slug }}" aria-labelledby="{{ slug }}-title" {% if not active %}hidden{% endif %}>
+
+  <div class="band">
+    <div class="band-text">
+      <h1 id="{{ slug }}-title" tabindex="-1">{{ d.title }}</h1>
+      <p>{{ d.summary }}</p>
+    </div>
+    <dl class="band-facts">
+      <div><dt>Inputs</dt><dd>{{ d.order | length }}</dd></div>
+      <div><dt>Model</dt><dd>{{ d.model }}</dd></div>
+      <div><dt>Trained on</dt><dd>{{ d.dataset }}</dd></div>
+    </dl>
+  </div>
+
+  <div class="workspace">
+    <form class="entry" action="{{ d.endpoint }}" method="POST" data-disease="{{ slug }}"
+          data-samples='{{ d.samples | tojson }}'>
+
+      <div class="entry-tools">
+        <p class="entry-tools-label" id="{{ slug }}-samples-label">Try it with values from the dataset</p>
+        <div class="entry-tools-buttons" role="group" aria-labelledby="{{ slug }}-samples-label">
+          <a class="btn btn--quiet" href="{{ url_for('disease_page', slug=slug, sample='low') }}" data-sample="low">Low-risk sample</a>
+          <a class="btn btn--quiet" href="{{ url_for('disease_page', slug=slug, sample='high') }}" data-sample="high">High-risk sample</a>
+          <a class="btn btn--ghost" href="{{ url_for('disease_page', slug=slug) }}" data-sample="clear">{{ icon('reset') }}Clear</a>
+        </div>
+      </div>
+
+      {% if d.intro %}<p class="entry-intro">{{ d.intro }}</p>{% endif %}
+
+      <div class="error-summary" id="{{ slug }}-errors" role="alert" tabindex="-1" {% if not (active and error) %}hidden{% endif %}>
+        {{ icon('alert') }}<p>{{ error if active else '' }}</p>
+      </div>
+
+      {%- for g in d.groups %}
+      <fieldset class="group">
+        <legend>{{ g.title }}</legend>
+        <div class="fields">
+          {%- for f in g.fields %}
+          {%- set fid = slug ~ '-' ~ f.name %}
+          {%- set val = (form.get(f.name, '') if active else '') | string %}
+          {%- set err = errs.get(f.name) %}
+          <div class="field{% if err %} has-error{% endif %}" data-field="{{ f.name }}">
+            <div class="field-head">
+              <label for="{{ fid }}">{{ f.label }}</label>
+              <details class="help">
+                <summary aria-label="About {{ f.short }}">{{ icon('help') }}</summary>
+                <div class="help-pop" id="{{ fid }}-help">{{ f.help }}</div>
+              </details>
+            </div>
+            <div class="control">
+              {%- if f.kind == 'select' %}
+              <select id="{{ fid }}" name="{{ f.name }}" required
+                      aria-describedby="{{ fid }}-help {{ fid }}-err"{% if err %} aria-invalid="true"{% endif %}>
+                <option value="" {% if val == '' %}selected{% endif %} disabled>Choose&hellip;</option>
+                {%- for v, lbl in f.options %}
+                <option value="{{ v }}" {% if val != '' and val | float == v %}selected{% endif %}>{{ lbl }}</option>
+                {%- endfor %}
+              </select>
+              {%- else %}
+              <input id="{{ fid }}" name="{{ f.name }}" type="number" inputmode="decimal"
+                     min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}" value="{{ val }}" required
+                     autocomplete="off"
+                     aria-describedby="{{ fid }}-range {{ fid }}-help {{ fid }}-err"{% if err %} aria-invalid="true"{% endif %}>
+              {%- if f.unit %}<span class="unit" aria-hidden="true">{{ f.unit }}</span>{% endif %}
+              {%- endif %}
+            </div>
+            {%- if f.kind != 'select' %}
+            <p class="range" id="{{ fid }}-range">{{ f.min | plain }}&ndash;{{ f.max | plain }}{% if f.unit %} {{ f.unit }}{% endif %}</p>
+            {%- endif %}
+            <p class="field-error" id="{{ fid }}-err">{{ err or '' }}</p>
+          </div>
+          {%- endfor %}
+        </div>
+      </fieldset>
+      {%- endfor %}
+
+      <div class="entry-actions">
+        <button class="btn btn--primary" type="submit">Run prediction</button>
+        <p class="entry-actions-note">All {{ d.order | length }} fields are required.</p>
+      </div>
+    </form>
+
+    {%- set r = result if (active and result) else None %}
+    <aside class="result" aria-labelledby="{{ slug }}-result-title" data-state="{{ 'result' if r else 'empty' }}">
+      <div class="result-head">
+        <h2 id="{{ slug }}-result-title">Result</h2>
+        <span>{{ d.model }}</span>
+      </div>
+      <div class="result-body" aria-live="polite">
+        {{ result_body(d, r) }}
+      </div>
+      <p class="result-disclaimer">{{ icon('alert') }}<span>Educational estimate from a research model, not a diagnosis. See a doctor about any health concern.</span></p>
+    </aside>
+  </div>
+</section>
+{%- endfor %}
+
+</main>
+
+<footer class="footer">
+  <p>Disease Prediction is an educational project built with Flask and scikit-learn. It is not a medical device and does not give medical advice.</p>
+</footer>
+
+<script>window.DISEASES = {{ diseases | tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
-
 </html>
